@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Ariri 控制台</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/cp/cp.css" />
+</head>
+<body>
+
+    <!-- ---------------------------------------------------------------- login -->
+    <div id="login-view" class="auth-shell" hidden>
+        <div class="auth-card">
+            <div class="auth-brand">
+                <span class="mark">A</span>
+                <span class="name">Ariri</span>
+            </div>
+            <h1>控制台登入</h1>
+            <p class="sub">管理記憶體快取與資料庫資料。</p>
+
+            <form id="login-form" autocomplete="on">
+                <div class="field">
+                    <label for="login-user">帳號</label>
+                    <input id="login-user" class="input" name="username" autocomplete="username" required />
+                </div>
+                <div class="field">
+                    <label for="login-password">密碼</label>
+                    <input id="login-password" class="input" name="password" type="password" autocomplete="current-password" required />
+                </div>
+                <p id="login-error" class="error-text"></p>
+                <button class="btn primary block" type="submit">登入</button>
+            </form>
+
+            <div class="auth-note">
+                首次登入請使用預設帳號 <strong>admin</strong>，登入後系統會強制要求變更密碼。
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------------------------------------------------------- forced password change -->
+    <div id="force-password-view" class="auth-shell" hidden>
+        <div class="auth-card">
+            <div class="auth-brand">
+                <span class="mark">A</span>
+                <span class="name">Ariri</span>
+            </div>
+            <h1>必須變更密碼</h1>
+            <p class="sub">這是第一次登入，或密碼已被重設。請設定新密碼後才能使用控制台。</p>
+
+            <form id="force-password-form">
+                <div class="field">
+                    <label for="fp-current">目前密碼</label>
+                    <input id="fp-current" class="input" type="password" autocomplete="current-password" required />
+                </div>
+                <div class="field">
+                    <label for="fp-new">新密碼</label>
+                    <input id="fp-new" class="input" type="password" autocomplete="new-password" required />
+                    <span class="hint">至少 8 個字元，不可為 admin / root，不可與帳號相同，不可全為數字。</span>
+                </div>
+                <div class="field">
+                    <label for="fp-confirm">確認新密碼</label>
+                    <input id="fp-confirm" class="input" type="password" autocomplete="new-password" required />
+                </div>
+                <p id="force-password-error" class="error-text"></p>
+                <button class="btn primary block" type="submit">設定新密碼</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ---------------------------------------------------------------- app -->
+    <div id="app" class="shell" hidden>
+
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="mark">A</span>
+                <div>
+                    <div class="title">Ariri</div>
+                    <span class="sub">CONTROL PLANE</span>
+                </div>
+            </div>
+
+            <button class="nav-item active" data-view="data" type="button">
+                <span class="icon">▤</span> 資料
+            </button>
+            <button class="nav-item" data-view="cache" type="button">
+                <span class="icon">⚡</span> 快取
+            </button>
+            <button class="nav-item" data-view="secrets" type="button">
+                <span class="icon">🔑</span> 簽章設定
+            </button>
+            <button class="nav-item" data-view="tester" type="button">
+                <span class="icon">🧪</span> API 測試
+            </button>
+            <button class="nav-item" data-view="audit" type="button">
+                <span class="icon">📋</span> 稽核
+            </button>
+            <button class="nav-item" data-view="docs" type="button">
+                <span class="icon">📄</span> 文件
+            </button>
+
+            <div class="sidebar-footer">
+                <div class="who"><span id="who"></span></div>
+                <button id="logout" class="btn ghost small" type="button">登出</button>
+            </div>
+        </aside>
+
+        <main class="content">
+            <div class="topbar">
+                <h2 id="view-title">資料</h2>
+                <button id="theme-toggle" class="icon-btn" type="button" title="切換主題">🌗</button>
+            </div>
+
+            <!-- ---------------------------------------------------- data -->
+            <section id="view-data" class="view">
+                <div class="section-head">
+                    <div>
+                        <h3>資料瀏覽</h3>
+                        <p class="desc">直接操作資料庫資料。所有寫入都經過標準寫入佇列，與 API 寫入完全一致。</p>
+                    </div>
+                    <div class="row-actions">
+                        <button id="new-row" class="btn primary" type="button">＋ 新增資料</button>
+                    </div>
+                </div>
+
+                <div class="split">
+                    <div class="card">
+                        <div class="card-body table-sidebar">
+                            <div class="table-sidebar-head">
+                                <span id="tables-count" class="tables-count">資料表</span>
+                                <button id="table-new" class="btn small ghost" type="button" title="建立新資料表">＋</button>
+                            </div>
+
+                            <div class="table-tools">
+                                <input id="table-search" class="input input-sm" placeholder="搜尋資料表…"
+                                       autocomplete="off" aria-label="搜尋資料表" />
+                                <select id="table-sort" class="select select-sm" aria-label="排序方式">
+                                    <option value="name">名稱 A→Z</option>
+                                    <option value="rows">筆數多→少</option>
+                                    <option value="rows-asc">筆數少→多</option>
+                                    <option value="created">建立時間新→舊</option>
+                                </select>
+                            </div>
+
+                            <ul id="tables" class="table-list"></ul>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body" style="padding-bottom:10px">
+                            <div class="filters">
+                                <input id="group-filter" class="input" placeholder="Group 前綴" />
+                                <input id="id-filter" class="input" placeholder="Id 前綴" />
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table id="rows-table" class="grid" hidden>
+                                <thead>
+                                    <tr>
+                                        <th>Group</th>
+                                        <th>Id</th>
+                                        <th class="col-len" style="text-align:right">Data 長度</th>
+                                        <th class="col-ext">Ext</th>
+                                        <th class="col-time">更新時間</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rows-body"></tbody>
+                            </table>
+                        </div>
+                        <div id="rows-empty" class="empty" hidden></div>
+
+                        <div class="pager">
+                            <span id="rows-summary">—</span>
+                            <div class="row-actions">
+                                <button id="prev-page" class="btn small" type="button">上一頁</button>
+                                <button id="next-page" class="btn small" type="button">下一頁</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ---------------------------------------------------- cache -->
+            <section id="view-cache" class="view" hidden>
+                <div class="section-head">
+                    <div>
+                        <h3>記憶體快取</h3>
+                        <p class="desc">快取只是資料庫的鏡像。失效後下一次讀取會自動從 SQLite 重新載入。</p>
+                    </div>
+                    <div class="row-actions">
+                        <button id="cache-clear-table" class="btn" type="button">清除所選資料表的快取</button>
+                    </div>
+                </div>
+
+                <div class="tiles">
+                    <div class="tile">
+                        <div class="label">狀態</div>
+                        <div id="cache-enabled" class="value">—</div>
+                    </div>
+                    <div class="tile">
+                        <div class="label">項目數</div>
+                        <div id="cache-count" class="value">—</div>
+                    </div>
+                    <div class="tile">
+                        <div class="label">估算記憶體</div>
+                        <div id="cache-bytes" class="value">—</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="grid">
+                            <thead>
+                                <tr>
+                                    <th class="col-tbl">Table</th>
+                                    <th>Group</th>
+                                    <th>Id</th>
+                                    <th class="col-len" style="text-align:right">Data 長度</th>
+                                    <th class="col-size" style="text-align:right">大小</th>
+                                    <th class="col-age" style="text-align:right">閒置</th>
+                                    <th class="col-age" style="text-align:right">剩餘 TTL</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cache-body"></tbody>
+                        </table>
+                    </div>
+                    <div id="cache-empty" class="empty" hidden>目前沒有快取項目</div>
+                </div>
+            </section>
+
+            <!-- ---------------------------------------------------- secrets -->
+            <section id="view-secrets" class="view" hidden>
+                <div class="section-head">
+                    <div>
+                        <h3>簽章設定</h3>
+                        <p class="desc">更換後所有 client 必須同步更新。重疊視窗讓新舊值同時有效，可無停機遷移。</p>
+                    </div>
+                </div>
+
+                <div id="sec-warning" class="banner warn" hidden></div>
+                <div id="sec-overlap" class="banner info" hidden></div>
+
+                <div class="split split-secrets">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="secret-row">
+                                <span class="k">HashToken</span>
+                                <span class="v-group">
+                                    <span id="sec-hash" class="v" data-secret="hashToken">—</span>
+                                    <button class="eye-btn" type="button" data-reveal="hashToken"
+                                            title="顯示" aria-label="顯示 HashToken" aria-pressed="false">👁</button>
+                                    <button class="eye-btn copy-btn" type="button" data-copy="hashToken"
+                                            title="複製" aria-label="複製 HashToken" hidden>⧉</button>
+                                </span>
+                            </div>
+                            <div class="secret-row">
+                                <span class="k">Signature Salt</span>
+                                <span class="v-group">
+                                    <span id="sec-salt" class="v" data-secret="signatureSalt">—</span>
+                                    <button class="eye-btn" type="button" data-reveal="signatureSalt"
+                                            title="顯示" aria-label="顯示 Signature Salt" aria-pressed="false">👁</button>
+                                    <button class="eye-btn copy-btn" type="button" data-copy="signatureSalt"
+                                            title="複製" aria-label="複製 Signature Salt" hidden>⧉</button>
+                                </span>
+                            </div>
+                            <div class="secret-row">
+                                <span class="k">ClearToken</span>
+                                <span class="v-group">
+                                    <span id="sec-clear" class="v" data-secret="clearToken">—</span>
+                                    <button class="eye-btn" type="button" data-reveal="clearToken"
+                                            title="顯示" aria-label="顯示 ClearToken" aria-pressed="false">👁</button>
+                                    <button class="eye-btn copy-btn" type="button" data-copy="clearToken"
+                                            title="複製" aria-label="複製 ClearToken" hidden>⧉</button>
+                                </span>
+                            </div>
+                            <p id="sec-prev" class="hint" style="margin-top:10px"></p>
+                            <p class="hint" style="margin-top:8px">
+                                點 👁 可查看完整值，30 秒後或離開此頁會自動重新遮蔽；每次顯示都會寫入稽核。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 style="font-size:14px;margin-bottom:12px">更換簽章資料</h3>
+
+                            <div class="field">
+                                <label for="rot-hash">新 HashToken</label>
+                                <input id="rot-hash" class="input" placeholder="留空表示不變更" autocomplete="off" />
+                            </div>
+                            <div class="field">
+                                <label for="rot-salt">新 Signature Salt</label>
+                                <input id="rot-salt" class="input" placeholder="留空表示不變更（預設 no2don）" autocomplete="off" />
+                            </div>
+                            <div class="field">
+                                <label for="rot-clear">新 ClearToken</label>
+                                <input id="rot-clear" class="input" placeholder="留空表示不變更" autocomplete="off" />
+                            </div>
+                            <div class="field">
+                                <label for="rot-overlap">重疊秒數</label>
+                                <input id="rot-overlap" class="input" type="number" min="0" step="60" value="3600" />
+                                <span class="hint">0 = 舊值立即失效。建議 3600 秒，足夠逐一更新 client。</span>
+                            </div>
+                            <p id="rotate-error" class="error-text"></p>
+                            <div class="row-actions">
+                                <button id="rotate-submit" class="btn primary" type="button">更換</button>
+                                <button id="overlap-close" class="btn ghost" type="button">立即關閉重疊</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:14px">
+                    <div class="card-body">
+                        <h3 style="font-size:14px;margin-bottom:12px">變更登入密碼</h3>
+                        <form id="password-change-form">
+                            <div class="grid-2">
+                                <div class="field">
+                                    <label for="set-current">目前密碼</label>
+                                    <input id="set-current" class="input" type="password" autocomplete="current-password" required />
+                                </div>
+                                <div class="field">
+                                    <label for="set-new">新密碼</label>
+                                    <input id="set-new" class="input" type="password" autocomplete="new-password" required />
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="set-confirm">確認新密碼</label>
+                                <input id="set-confirm" class="input" type="password" autocomplete="new-password" required />
+                            </div>
+                            <p id="settings-password-msg" class="error-text"></p>
+                            <button class="btn" type="submit">更新密碼</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ---------------------------------------------------- tokens -->
+            <!-- ---------------------------------------------------- tester -->
+            <section id="view-tester" class="view" hidden>
+                <div class="section-head">
+                    <div>
+                        <h3>API 測試器</h3>
+                        <p class="desc">直接對執行中的伺服器發出真實請求。簽章由伺服器以目前的簽章資料計算，瀏覽器不需要持有秘密值。</p>
+                    </div>
+                </div>
+
+                <div class="split split-tester">
+                    <div class="card">
+                        <div class="card-body" style="padding-bottom:10px">
+                            <label class="tester-label" for="test-endpoint">選擇 API</label>
+                            <select id="test-endpoint" class="select mono"></select>
+                            <p id="test-auth" class="tester-auth"></p>
+                        </div>
+                        <div id="test-endpoint-help" class="hint" style="padding:0 18px 14px"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="test-method-line">
+                                <span id="test-method" class="method-badge">GET</span>
+                                <code id="test-path" class="mono test-path">—</code>
+                                <button id="test-send" class="btn primary" type="button">送出</button>
+                            </div>
+
+                            <div id="test-fields" class="test-fields"></div>
+
+                            <p id="test-error" class="error-text"></p>
+
+                            <details id="test-curl-box" class="result-block" open>
+                                <summary>cURL 範例</summary>
+                                <div class="code-toolbar">
+                                    <button id="test-curl-copy" class="btn small" type="button">複製 cURL</button>
+                                </div>
+                                <pre id="test-curl" class="code-block code-block-sm"></pre>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:14px">
+                    <div class="card-body" style="padding-bottom:8px">
+                        <div class="result-head">
+                            <h3 style="font-size:14px">回應</h3>
+                            <div class="row-actions">
+                                <span id="test-status" class="status-pill" hidden></span>
+                                <span id="test-duration" class="hint"></span>
+                                <button id="test-response-copy" class="btn small" type="button" hidden>複製回應</button>
+                            </div>
+                        </div>
+                    </div>
+                    <pre id="test-response" class="code-block">尚未送出請求。</pre>
+                </div>
+            </section>
+
+            <!-- ---------------------------------------------------- audit -->
+            <section id="view-audit" class="view" hidden>
+                <div class="section-head">
+                    <div>
+                        <h3>稽核記錄</h3>
+                        <p class="desc">所有管理操作。不記錄 Data 內容與任何秘密值。</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="grid">
+                            <thead>
+                                <tr>
+                                    <th>時間</th>
+                                    <th>操作者</th>
+                                    <th>動作</th>
+                                    <th>目標</th>
+                                    <th>結果</th>
+                                    <th>備註</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-body"></tbody>
+                        </table>
+                    </div>
+                    <div id="audit-empty" class="empty" hidden>尚無稽核記錄</div>
+                </div>
+            </section>
+
+            <!-- ---------------------------------------------------- docs -->
+            <section id="view-docs" class="view" hidden>
+                <div class="section-head">
+                    <div>
+                        <h3>開發者文件</h3>
+                        <p class="desc">給要串接 API 的開發者或 AI agent，可直接複製或下載。</p>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom:14px">
+                    <div class="card-body">
+                        <div class="row-actions" style="justify-content:space-between">
+                            <div>
+                                <h3 style="font-size:14px">串接指南（Markdown）</h3>
+                                <p class="hint">9 條 API、MD5 簽章演算法、驗證順序、錯誤碼，以及 cURL / Python / JavaScript 範例。</p>
+                            </div>
+                            <div class="row-actions">
+                                <button id="docs-copy" class="btn" type="button">複製</button>
+                                <button id="docs-download" class="btn" type="button">下載</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <pre id="docs-content" class="code-block">載入中…</pre>
+
+                <div class="card" style="margin:14px 0">
+                    <div class="card-body">
+                        <div class="row-actions" style="justify-content:space-between">
+                            <div>
+                                <h3 style="font-size:14px">OpenAPI 規格（JSON）</h3>
+                                <p class="hint">同一份 API 的機器可讀格式，可匯入 Postman、Swagger UI，或用來產生 client 程式碼。</p>
+                            </div>
+                            <div class="row-actions">
+                                <button id="openapi-copy" class="btn" type="button">複製</button>
+                                <button id="openapi-download" class="btn" type="button">下載</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <pre id="openapi-content" class="code-block">載入中…</pre>
+            </section>
+        </main>
+    </div>
+
+    <!-- ---------------------------------------------------------------- editor modal -->
+    <div id="editor" class="modal-backdrop" hidden>
+        <div class="modal">
+            <div class="modal-head">
+                <h3 id="editor-title">編輯資料</h3>
+                <button class="icon-btn" type="button" onclick="document.getElementById('editor-cancel').click()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="ed-table">Table</label>
+                        <input id="ed-table" class="input mono" />
+                    </div>
+                    <div class="field">
+                        <label for="ed-group">Group</label>
+                        <input id="ed-group" class="input mono" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="ed-id">Id</label>
+                    <input id="ed-id" class="input mono" />
+                </div>
+                <div class="field">
+                    <label for="ed-data">Data</label>
+                    <div id="ed-data-monaco" class="monaco-host" hidden></div>
+                    <textarea id="ed-data" class="textarea" spellcheck="false"></textarea>
+                    <span id="ed-data-hint" class="hint"></span>
+                </div>
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="ed-ext1">Ext1</label>
+                        <input id="ed-ext1" class="input mono" />
+                    </div>
+                    <div class="field">
+                        <label for="ed-ext2">Ext2</label>
+                        <input id="ed-ext2" class="input mono" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="ed-ext3">Ext3</label>
+                    <input id="ed-ext3" class="input mono" />
+                </div>
+                <p id="ed-meta" class="hint"></p>
+                <p id="editor-error" class="error-text"></p>
+            </div>
+            <div class="modal-foot">
+                <button id="editor-cancel" class="btn ghost" type="button">取消</button>
+                <button id="editor-save" class="btn primary" type="button">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="/cp/monaco-loader.js"></script>
+    <script src="/cp/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Ariri API",
+    "version": "2.0.0",
+    "description": "Ariri KV server. Every request carries a lowercase-hex MD5 signature: MD5(UTF8(payload + SignatureSalt)). Errors are returned as HTTP 200 with Code/Status in the body."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Op",
+      "description": "Write operations"
+    },
+    {
+      "name": "Qu",
+      "description": "Query operations"
+    }
+  ],
+  "paths": {
+    "/api/Op": {
+      "get": {
+        "tags": [
+          "Op"
+        ],
+        "summary": "Operator greeting",
+        "responses": {
+          "200": {
+            "description": "Plain text HELLO, I am Tatakosan Opetator,{count}",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Op/ClearPool": {
+      "get": {
+        "tags": [
+          "Op"
+        ],
+        "summary": "Clear the L1 cache",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plain text; 'Token is Error' when the token is wrong",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Op/Update": {
+      "post": {
+        "tags": [
+          "Op"
+        ],
+        "summary": "Create or replace a value",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestUpdateData"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ResponseBodyBasic<string>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBodyBasicString"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Op/Delete": {
+      "post": {
+        "tags": [
+          "Op"
+        ],
+        "summary": "Delete a value",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestDeleteData"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ResponseBodyBasic<string>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBodyBasicString"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Op/CreateTable": {
+      "post": {
+        "tags": [
+          "Op"
+        ],
+        "summary": "Create a logical table (idempotent)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestCreateTable"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ResponseBodyBasic<string>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBodyBasicString"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qu": {
+      "get": {
+        "tags": [
+          "Qu"
+        ],
+        "summary": "Query greeting",
+        "responses": {
+          "200": {
+            "description": "Plain text HELLO, I am Tatakosan Query,{count}",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qu/IsTableExisted": {
+      "post": {
+        "tags": [
+          "Qu"
+        ],
+        "summary": "Check whether a table exists",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestIsTableExist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ResponseBodyBasic<bool>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBodyBasicBool"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qu/GetFullData": {
+      "post": {
+        "tags": [
+          "Qu"
+        ],
+        "summary": "Read a full value",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestQueryDataFull"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ResponseBodyBasic<ResponseDataInfo>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBodyBasicDataInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qu/IsDataExist": {
+      "post": {
+        "tags": [
+          "Qu"
+        ],
+        "summary": "Check cache and storage presence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestIsDataExist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ResponseBodyBasic<ResponseDataExist>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBodyBasicDataExist"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RequestUpdateData": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "nullable": true
+          },
+          "Data": {
+            "type": "string",
+            "nullable": true
+          },
+          "Ext1": {
+            "type": "string",
+            "nullable": true
+          },
+          "Ext2": {
+            "type": "string",
+            "nullable": true
+          },
+          "Ext3": {
+            "type": "string",
+            "nullable": true
+          },
+          "Group": {
+            "type": "string",
+            "nullable": true
+          },
+          "Table": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RequestDeleteData": {
+        "type": "object",
+        "properties": {
+          "Table": {
+            "type": "string",
+            "nullable": true
+          },
+          "Group": {
+            "type": "string",
+            "nullable": true
+          },
+          "Id": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RequestCreateTable": {
+        "type": "object",
+        "properties": {
+          "Table": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RequestIsTableExist": {
+        "type": "object",
+        "properties": {
+          "Table": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RequestQueryDataFull": {
+        "type": "object",
+        "properties": {
+          "Table": {
+            "type": "string",
+            "nullable": true
+          },
+          "Group": {
+            "type": "string",
+            "nullable": true
+          },
+          "Id": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RequestIsDataExist": {
+        "type": "object",
+        "properties": {
+          "Table": {
+            "type": "string",
+            "nullable": true
+          },
+          "Group": {
+            "type": "string",
+            "nullable": true
+          },
+          "Id": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ResponseDataInfo": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "nullable": true
+          },
+          "Data": {
+            "type": "string",
+            "nullable": true
+          },
+          "Ext1": {
+            "type": "string",
+            "nullable": true
+          },
+          "Ext2": {
+            "type": "string",
+            "nullable": true
+          },
+          "Ext3": {
+            "type": "string",
+            "nullable": true
+          },
+          "Group": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ResponseDataExist": {
+        "type": "object",
+        "properties": {
+          "IsInCache": {
+            "type": "boolean"
+          },
+          "IsInStorage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ResponseBodyBasicString": {
+        "type": "object",
+        "properties": {
+          "Content": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          },
+          "Status": {
+            "type": "string",
+            "nullable": true
+          },
+          "Code": {
+            "type": "string",
+            "nullable": true
+          },
+          "Message": {
+            "type": "string",
+            "nullable": true
+          },
+          "TimeStamp": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ResponseBodyBasicBool": {
+        "type": "object",
+        "properties": {
+          "Content": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          },
+          "Status": {
+            "type": "string",
+            "nullable": true
+          },
+          "Code": {
+            "type": "string",
+            "nullable": true
+          },
+          "Message": {
+            "type": "string",
+            "nullable": true
+          },
+          "TimeStamp": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ResponseBodyBasicDataInfo": {
+        "type": "object",
+        "properties": {
+          "Content": {
+            "$ref": "#/components/schemas/ResponseDataInfo"
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          },
+          "Status": {
+            "type": "string",
+            "nullable": true
+          },
+          "Code": {
+            "type": "string",
+            "nullable": true
+          },
+          "Message": {
+            "type": "string",
+            "nullable": true
+          },
+          "TimeStamp": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ResponseBodyBasicDataExist": {
+        "type": "object",
+        "properties": {
+          "Content": {
+            "$ref": "#/components/schemas/ResponseDataExist"
+          },
+          "Sign": {
+            "type": "string",
+            "nullable": true
+          },
+          "Status": {
+            "type": "string",
+            "nullable": true
+          },
+          "Code": {
+            "type": "string",
+            "nullable": true
+          },
+          "Message": {
+            "type": "string",
+            "nullable": true
+          },
+          "TimeStamp": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}

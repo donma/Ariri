@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ariri.Api/Ariri.Api.csproj" />
+    <Project Path="src/Ariri.Core/Ariri.Core.csproj" />
+    <Project Path="src/Ariri.Migration/Ariri.Migration.csproj" />
+    <Project Path="src/Ariri.Sqlite/Ariri.Sqlite.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ariri.ContractTests/Ariri.ContractTests.csproj" />
+    <Project Path="tests/Ariri.DifferentialTests/Ariri.DifferentialTests.csproj" />
+    <Project Path="tests/Ariri.IntegrationTests/Ariri.IntegrationTests.csproj" />
+    <Project Path="tests/Ariri.LoadTests/Ariri.LoadTests.csproj" />
+    <Project Path="tests/Tatakosan.Reference/Tatakosan.Reference.csproj" />
+  </Folder>
+</Solution>
